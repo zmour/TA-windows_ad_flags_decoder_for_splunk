@@ -1,0 +1,23 @@
+code,hex,description,category
+0,0x00000000,Success,success
+3221225566,0xC000005E,No logon servers available,server
+3221225572,0xC0000064,User name does not exist,unknown user
+3221225578,0xC000006A,Wrong password,bad password
+3221225581,0xC000006D,Bad user name or authentication information,bad credentials
+3221225582,0xC000006E,Account restriction,restriction
+3221225583,0xC000006F,Logon outside authorized hours,restriction
+3221225584,0xC0000070,Logon from unauthorized workstation,restriction
+3221225585,0xC0000071,Password expired,expired
+3221225586,0xC0000072,Account disabled,disabled
+3221225692,0xC00000DC,Server in wrong state,server
+3221225779,0xC0000133,Clock skew between client and domain controller,clock skew
+3221225819,0xC000015B,Logon type not granted,restriction
+3221225868,0xC000018C,Trust relationship failure,trust
+3221225874,0xC0000192,Netlogon service not started,server
+3221225875,0xC0000193,Account expired,expired
+3221226020,0xC0000224,Password must be changed at next logon,expired
+3221226021,0xC0000225,Windows error (not a security issue),server
+3221226036,0xC0000234,Account locked out,locked
+3221226222,0xC00002EE,Error during logon,server
+3221226353,0xC0000371,Local account store has no secret for the account,server
+3221226515,0xC0000413,Authentication firewall: machine not allowed,restriction

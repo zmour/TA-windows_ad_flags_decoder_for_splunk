@@ -1,0 +1,8 @@
+code,hex,name,weak
+1,0x1,DES-CBC-CRC,true
+3,0x3,DES-CBC-MD5,true
+17,0x11,AES128-CTS-HMAC-SHA1-96,false
+18,0x12,AES256-CTS-HMAC-SHA1-96,false
+23,0x17,RC4-HMAC,true
+24,0x18,RC4-HMAC-EXP,true
+4294967295,0xFFFFFFFF,Failure (no ticket),false

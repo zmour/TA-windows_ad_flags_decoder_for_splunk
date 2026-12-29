@@ -1,0 +1,56 @@
+{
+    "schemaVersion": "2.0.0",
+    "info": {
+        "title": "Windows UserAccountControl and AD Flags Decoder for Splunk",
+        "id": {
+            "group": null,
+            "name": "TA-windows_ad_flags_decoder_for_splunk",
+            "version": "1.2.0"
+        },
+        "author": [
+            {
+                "name": "Ali Zemour",
+                "email": "ali.zemour@gmail.com",
+                "company": null
+            }
+        ],
+        "releaseDate": null,
+        "description": "Decodes the cryptic codes of Windows security events into readable fields: UserAccountControl values of 4720, 4738, 4741, 4742 and Active Directory monitoring (flags set, added and removed, risky changes such as pre-authentication disabled, password not required or delegation enabled), Kerberos ticket options and encryption types of 4768, 4769 and 4771 (weak RC4 and DES tickets), Kerberos result codes, NTSTATUS failure codes of 4625 and 4776, and logon types. Works with the Splunk Add-on for Microsoft Windows (classic and XML rendering). Search-time only, with detections and a dashboard.",
+        "classification": {
+            "intendedAudience": "IT Professionals",
+            "categories": [
+                "Security, Fraud & Compliance"
+            ],
+            "developmentStatus": "Production/Stable"
+        },
+        "commonInformationModels": null,
+        "license": {
+            "name": "Apache License 2.0",
+            "text": "LICENSES/LICENSE.txt",
+            "uri": "https://www.apache.org/licenses/LICENSE-2.0"
+        },
+        "privacyPolicy": {
+            "name": null,
+            "text": null,
+            "uri": null
+        },
+        "releaseNotes": {
+            "name": "README",
+            "text": "README.txt",
+            "uri": null
+        }
+    },
+    "dependencies": null,
+    "tasks": null,
+    "inputGroups": null,
+    "incompatibleApps": null,
+    "platformRequirements": null,
+    "supportedDeployments": [
+        "_standalone",
+        "_distributed",
+        "_search_head_clustering"
+    ],
+    "targetWorkloads": [
+        "_search_heads"
+    ]
+}

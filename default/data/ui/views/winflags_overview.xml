@@ -1,0 +1,329 @@
+<dashboard version="2" theme="dark">
+  <label>Windows account flags and Kerberos</label>
+  <description>Decoded UserAccountControl changes, weak Kerberos tickets and logon failure reasons.</description>
+  <definition><![CDATA[
+{
+  "title": "Windows account flags and Kerberos",
+  "description": "Decoded UserAccountControl changes, weak Kerberos tickets and logon failure reasons.",
+  "dataSources": {
+    "ds_1": {
+      "type": "ds.search",
+      "options": {
+        "query": "search (sourcetype=WinEventLog OR sourcetype=XmlWinEventLog) EventCode IN (4720, 4738, 4741, 4742) uac_risky_change=true | stats count",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      },
+      "name": "ds_1"
+    },
+    "ds_2": {
+      "type": "ds.search",
+      "options": {
+        "query": "search (sourcetype=WinEventLog OR sourcetype=XmlWinEventLog) EventCode IN (4768, 4769) weak_encryption=true | stats count",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      },
+      "name": "ds_2"
+    },
+    "ds_3": {
+      "type": "ds.search",
+      "options": {
+        "query": "search (sourcetype=WinEventLog OR sourcetype=XmlWinEventLog) EventCode=4625 | stats count",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      },
+      "name": "ds_3"
+    },
+    "ds_4": {
+      "type": "ds.search",
+      "options": {
+        "query": "search (sourcetype=WinEventLog OR sourcetype=XmlWinEventLog) EventCode=4625 sub_status_category=locked | stats count",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      },
+      "name": "ds_4"
+    },
+    "ds_5": {
+      "type": "ds.search",
+      "options": {
+        "query": "search (sourcetype=WinEventLog OR sourcetype=XmlWinEventLog) EventCode IN (4720, 4738, 4741, 4742) uac_risky_change=true | eval actor=coalesce(SubjectUserName, Subject_Account_Name, src_user), target=coalesce(TargetUserName, Target_Account_Name, user) | table _time host actor target uac_risky_flags_added uac_flags_added uac_flags_removed",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      },
+      "name": "ds_5"
+    },
+    "ds_6": {
+      "type": "ds.search",
+      "options": {
+        "query": "search (sourcetype=WinEventLog OR sourcetype=XmlWinEventLog) EventCode=4769 weak_encryption=true | stats count dc(coalesce(Account_Name, TargetUserName)) as clients by coalesce(Service_Name, ServiceName) as service ticket_encryption_name | sort - count",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      },
+      "name": "ds_6"
+    },
+    "ds_7": {
+      "type": "ds.search",
+      "options": {
+        "query": "search (sourcetype=WinEventLog OR sourcetype=XmlWinEventLog) EventCode=4625 | stats count by sub_status_description | sort - count",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      },
+      "name": "ds_7"
+    },
+    "ds_8": {
+      "type": "ds.search",
+      "options": {
+        "query": "search (sourcetype=WinEventLog OR sourcetype=XmlWinEventLog) EventCode=4624 | stats count by logon_type_name",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      },
+      "name": "ds_8"
+    },
+    "ds_9": {
+      "type": "ds.search",
+      "options": {
+        "query": "search (sourcetype=WinEventLog OR sourcetype=XmlWinEventLog) EventCode IN (4768, 4771) | where krb_result_num!=\"0\" | stats count by kerberos_result_description | sort - count",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      },
+      "name": "ds_9"
+    }
+  },
+  "visualizations": {
+    "viz_1": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorFontSize": 44,
+        "sparklineDisplay": "off",
+        "trendDisplay": "off",
+        "majorColor": "#E84A5F"
+      },
+      "title": "Risky account changes",
+      "dataSources": {
+        "primary": "ds_1"
+      }
+    },
+    "viz_2": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorFontSize": 44,
+        "sparklineDisplay": "off",
+        "trendDisplay": "off",
+        "majorColor": "#F2B134"
+      },
+      "title": "Weak Kerberos tickets (RC4/DES)",
+      "dataSources": {
+        "primary": "ds_2"
+      }
+    },
+    "viz_3": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorFontSize": 44,
+        "sparklineDisplay": "off",
+        "trendDisplay": "off"
+      },
+      "title": "Logon failures",
+      "dataSources": {
+        "primary": "ds_3"
+      }
+    },
+    "viz_4": {
+      "type": "splunk.singlevalue",
+      "options": {
+        "majorFontSize": 44,
+        "sparklineDisplay": "off",
+        "trendDisplay": "off",
+        "majorColor": "#E84A5F"
+      },
+      "title": "Lockouts",
+      "dataSources": {
+        "primary": "ds_4"
+      }
+    },
+    "viz_5": {
+      "type": "splunk.table",
+      "options": {
+        "count": 10
+      },
+      "title": "Account control changes with risky flags added",
+      "dataSources": {
+        "primary": "ds_5"
+      }
+    },
+    "viz_6": {
+      "type": "splunk.table",
+      "options": {
+        "count": 10
+      },
+      "title": "Weak Kerberos service tickets (Kerberoasting surface)",
+      "dataSources": {
+        "primary": "ds_6"
+      }
+    },
+    "viz_7": {
+      "type": "splunk.bar",
+      "options": {},
+      "title": "Logon failures by reason",
+      "dataSources": {
+        "primary": "ds_7"
+      }
+    },
+    "viz_8": {
+      "type": "splunk.pie",
+      "options": {},
+      "title": "Successful logons by logon type",
+      "dataSources": {
+        "primary": "ds_8"
+      }
+    },
+    "viz_9": {
+      "type": "splunk.bar",
+      "options": {},
+      "title": "Kerberos failures by result",
+      "dataSources": {
+        "primary": "ds_9"
+      }
+    }
+  },
+  "inputs": {
+    "input_time": {
+      "type": "input.timerange",
+      "title": "Time range",
+      "options": {
+        "token": "global_time",
+        "defaultValue": "-24h@h,now"
+      }
+    }
+  },
+  "layout": {
+    "type": "grid",
+    "options": {
+      "width": 1440
+    },
+    "structure": [
+      {
+        "item": "viz_1",
+        "type": "block",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "w": 360,
+          "h": 150
+        }
+      },
+      {
+        "item": "viz_2",
+        "type": "block",
+        "position": {
+          "x": 360,
+          "y": 0,
+          "w": 360,
+          "h": 150
+        }
+      },
+      {
+        "item": "viz_3",
+        "type": "block",
+        "position": {
+          "x": 720,
+          "y": 0,
+          "w": 360,
+          "h": 150
+        }
+      },
+      {
+        "item": "viz_4",
+        "type": "block",
+        "position": {
+          "x": 1080,
+          "y": 0,
+          "w": 360,
+          "h": 150
+        }
+      },
+      {
+        "item": "viz_5",
+        "type": "block",
+        "position": {
+          "x": 0,
+          "y": 150,
+          "w": 1440,
+          "h": 330
+        }
+      },
+      {
+        "item": "viz_6",
+        "type": "block",
+        "position": {
+          "x": 0,
+          "y": 480,
+          "w": 720,
+          "h": 360
+        }
+      },
+      {
+        "item": "viz_7",
+        "type": "block",
+        "position": {
+          "x": 720,
+          "y": 480,
+          "w": 720,
+          "h": 360
+        }
+      },
+      {
+        "item": "viz_8",
+        "type": "block",
+        "position": {
+          "x": 0,
+          "y": 840,
+          "w": 720,
+          "h": 320
+        }
+      },
+      {
+        "item": "viz_9",
+        "type": "block",
+        "position": {
+          "x": 720,
+          "y": 840,
+          "w": 720,
+          "h": 320
+        }
+      }
+    ],
+    "globalInputs": [
+      "input_time"
+    ]
+  },
+  "defaults": {
+    "dataSources": {
+      "ds.search": {
+        "options": {
+          "queryParameters": {}
+        }
+      }
+    }
+  }
+}
+]]></definition>
+  <meta type="hiddenElements"><![CDATA[{"hideEdit": false, "hideOpenInSearch": false, "hideExport": false}]]></meta>
+</dashboard>
